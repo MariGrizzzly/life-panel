@@ -122,6 +122,7 @@ let last = '';
 
 function seaBox() {
   const sea = document.querySelector('.sidebar .sea');
+  if (document.documentElement.dataset.theme === 'golden') return null;
   if (!sea || !sea.offsetWidth) return null;
   return { sea, W: sea.offsetWidth, H: sea.offsetHeight };
 }
