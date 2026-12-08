@@ -11,6 +11,20 @@ export const DEFAULT_GREETINGS = [
   '{имя}, держим курс'
 ];
 
+export const GOLDEN_GREETINGS = [
+  '{имя}, создай свой золотой час',
+  '{приветствие}, {имя}! Лови свет',
+  '{имя}, время зажигать',
+  'Маленькие шаги тоже меняют горизонт',
+  '{имя}, пусть этот день будет твоим',
+  'Солнце восходит не спеша, но каждый день',
+  '{имя}, сегодня есть место для большого',
+  'Не жди идеального момента, {имя}',
+  'Даже пасмурный день можно сделать ярче',
+  '{имя}, двигайся к тому, что тебя зажигает'
+];
+export const isGolden = () => document.documentElement.dataset.theme === 'golden';
+
 export const DEFAULT_QUESTIONS = [
   'Чем занималась сегодня?',
   'Что было хорошего?',
@@ -24,7 +38,8 @@ export const DEFAULT_QUESTIONS = [
   'Что хочется запомнить?'
 ];
 
-export const greetingsOf = (s) => {
+export const greetingsOf = (s, golden = isGolden()) => {
+  if (golden) { const g = s.profile.prefs?.goldenGreetings; return Array.isArray(g) && g.some(Boolean) ? g.filter(Boolean) : GOLDEN_GREETINGS; }
   const g = s.profile.prefs && Array.isArray(s.profile.prefs.greetings) ? s.profile.prefs.greetings.filter(Boolean) : [];
   return g.length ? g : DEFAULT_GREETINGS;
 };

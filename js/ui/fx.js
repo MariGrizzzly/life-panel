@@ -13,6 +13,8 @@ export function splash(x, y, text = '') {
   document.body.appendChild(c);
   const g = c.getContext('2d'); g.scale(dpr, dpr);
 
+  const golden = document.documentElement.dataset.theme === 'golden';
+  const palette = golden ? ['#F8D38B','#FFC46B','#F0A45D','#FFFFFF','#CB713D','#FFEDB7'] : COLORS;
   const drops = [];
   // три залпа: из кнопки и два чуть выше и в стороны
   const bursts = [[x, y, 0], [x - R(60, 110), y - R(70, 130), 260], [x + R(60, 110), y - R(70, 130), 420]];
@@ -21,7 +23,7 @@ export function splash(x, y, text = '') {
     for (let i = 0; i < n; i++) {
       const a = delay ? R(0, Math.PI * 2) : R(-Math.PI * 0.95, -Math.PI * 0.05);
       const v = delay ? R(2.5, 7.5) : R(5, 13);
-      drops.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: R(1.6, 4.6), col: COLORS[i % COLORS.length], t: -delay / 16.7, life: R(42, 72) });
+      drops.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: R(1.6, 4.6), col: palette[i % palette.length], t: -delay / 16.7, life: R(42, 72) });
     }
   });
   const rings = bursts.map(([bx, by, delay]) => ({ x: bx, y: by, t: -delay / 16.7 }));
@@ -35,7 +37,7 @@ export function splash(x, y, text = '') {
       r.t++; if (r.t < 0 || r.t > 40) return; alive++;
       const k = r.t / 40;
       g.beginPath(); g.ellipse(r.x, r.y, 10 + k * 90, (10 + k * 90) * 0.42, 0, 0, Math.PI * 2);
-      g.strokeStyle = `rgba(107,192,245,${(1 - k) * 0.7})`; g.lineWidth = 3 * (1 - k) + 0.5; g.stroke();
+      g.strokeStyle = `rgba(${golden ? '246,186,100' : '107,192,245'},${(1 - k) * 0.7})`; g.lineWidth = 3 * (1 - k) + 0.5; g.stroke();
     });
     drops.forEach((d) => {
       d.t++; if (d.t < 0 || d.t > d.life) return; alive++;

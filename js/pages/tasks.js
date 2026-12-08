@@ -1,3 +1,4 @@
+import { isGolden } from '../texts.js';
 import { esc, todayISO, whenOf, WHEN_LABEL, WHEN_ORDER, dayMonth, shortDate, doneDay, longDate } from '../util.js';
 import { icon } from '../ui/icons.js';
 import { projectOf, NO_PROJECT } from '../store.js';
@@ -7,7 +8,7 @@ import { addDays } from '../util.js';
 import { reportText, chatGroups, reportDue } from '../report.js';
 export { reportText };
 
-const SMART = { inbox: 'Улов', today: 'Сегодня', upcoming: 'Предстоящие', nodate: 'Без даты', all: 'Все задачи', done: 'Сделано' };
+const SMART = { get inbox() { return isGolden() ? 'Идеи' : 'Улов'; }, today: 'Сегодня', upcoming: 'Предстоящие', nodate: 'Без даты', all: 'Все задачи', done: 'Сделано' };
 
 export function title() { return ['Задачи', 'По проектам — списком, доской или отчётом за день']; }
 
@@ -181,7 +182,7 @@ function reportView(s, day, realToday) {
 }
 
 function inboxView(s) {
-  if (!s.inbox.length) return '<div class="empty">Улов пуст. Мысли и идеи, которые ты закидываешь со страницы «Сегодня», появятся здесь.</div>';
+  if (!s.inbox.length) return `<div class="empty">${isGolden() ? 'Здесь будут мысли и идеи, сохранённые со страницы «Сегодня».' : 'Улов пуст. Мысли и идеи, которые ты закидываешь со страницы «Сегодня», появятся здесь.'}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:10px">
     <div class="muted" style="font-size:14px;line-height:1.55">Мысли, идеи и ссылки, пойманные на лету. Загляни сюда раз в день: что-то станет задачей, что-то можно отпустить.</div>
     ${s.inbox.map((i) => `<div data-key="in-${esc(i.id)}" style="border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">

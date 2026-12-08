@@ -36,7 +36,7 @@ export function sidebar({ section, name, badges, backupTitle, backupText, backup
   const group = (g) => SECTIONS.filter((s) => s.group === g).map(btn).join('');
   return `
 <nav class="sidebar" aria-label="Разделы" data-key="sidebar">
-  ${SEA}
+  ${SEA}<div class="golden-scenery" aria-hidden="true"><div class="golden-sky"></div><div class="golden-hill far"></div><div class="golden-hill near"></div><svg class="golden-grass" viewBox="0 0 248 180" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#f4c18b" stroke-width="1.2" stroke-linecap="round"><path d="M25 180Q38 104 17 70M35 180Q45 125 66 99M65 180Q48 100 73 46M96 180Q96 108 115 73M175 180Q155 104 173 59M210 180Q225 95 208 38M220 180Q208 130 236 96"/><path d="M17 70l-7 -8m7 8 7 -12M73 46l-9 -10m9 10 5 -14M208 38l-8 -12m8 12 7 -14"/></g></svg><span class="golden-dust"></span></div>
   <div class="side-inner">
     <a class="brand" href="#today" aria-label="На «Сегодня»" style="color:inherit;text-decoration:none">
       <div class="brand-orb"><span class="water" style="height:58%;background:linear-gradient(180deg,#4AA3E3,#14629E)"><svg class="wave" viewBox="0 0 240 20" preserveAspectRatio="none" style="position:absolute;left:0;top:-4px;width:200%;height:5px" aria-hidden="true"><path d="${WAVE_PATH}" fill="#4AA3E3"></path></svg></span></div>

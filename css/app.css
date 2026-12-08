@@ -615,3 +615,46 @@ html[data-theme="golden"] :focus-visible {outline-color:#a45c36;}
 .theme-switch {display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--surface);flex:none;}
 .theme-switch button {display:flex;align-items:center;justify-content:center;min-height:32px;min-width:36px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-size:17px;}
 .theme-switch button[aria-pressed="true"] {background:var(--tint);color:var(--deep);}
+
+/* Golden hour — daylight, not space. All additions scoped to this theme. */
+.golden-landscape,.golden-scenery {display:none;}
+html[data-theme="golden"] {
+ --bg:#f7f8fa;--surface:#ffffff;--surface-2:#f8f8f9;--line:#e4e3e1;--line-soft:#efeeed;
+ --ink:#2e2825;--ink-2:#514944;--muted:#6d6661;--tint:#fff0df;--accent:#a14d29;--accent-2:#80391e;--deep:#4b3027;
+}
+html[data-theme="golden"] body {background:var(--bg);}
+html[data-theme="golden"] .sidebar {background:linear-gradient(180deg,#51362f 0%,#674236 48%,#8d5037 78%,#563328 100%);}
+html[data-theme="golden"] .sea::before {display:none;}
+html[data-theme="golden"] .golden-scenery {display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.golden-sky {position:absolute;width:270px;height:270px;left:-80px;bottom:4%;border-radius:50%;background:radial-gradient(circle,#ffd58c55,transparent 70%);animation:golden-breathe 12s ease-in-out infinite alternate;}
+.golden-hill {position:absolute;bottom:-12%;width:180%;height:34%;border-radius:48% 65% 0 0;transform:rotate(-12deg);}
+.golden-hill.far {left:-65%;background:#da93624a;}
+.golden-hill.near {left:-8%;bottom:-17%;background:#38251f75;transform:rotate(15deg);}
+.golden-grass {position:absolute;bottom:0;left:0;width:100%;height:180px;opacity:.42;transform-origin:bottom center;animation:golden-sway 8s ease-in-out infinite alternate;}
+.golden-dust {position:absolute;left:20%;bottom:16%;width:3px;height:3px;border-radius:50%;background:#ffe5b5;box-shadow:28px -80px #ffe5b577,125px -40px #ffe5b599,82px -145px #ffe5b577,155px -170px #ffe5b566,40px -230px #ffe5b577,112px -300px #ffe5b555;animation:golden-drift 15s ease-in-out infinite alternate;}
+html[data-theme="golden"] .hero {isolation:isolate;background:linear-gradient(115deg,#613b35 0%,#a55e42 56%,#da9861 100%);box-shadow:0 12px 30px #89563a22;}
+html[data-theme="golden"] .hero::before {background:radial-gradient(ellipse at 86% 54%,#ffdd9c65,transparent 60%);animation:golden-breathe 10s ease-in-out infinite alternate;}
+html[data-theme="golden"] .golden-landscape {display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1;}
+.golden-landscape i {position:absolute;width:85%;height:70%;bottom:-48%;right:-10%;border-radius:50%;background:#f1b77a40;transform:rotate(-8deg);}
+.golden-landscape i:nth-child(2) {right:20%;bottom:-57%;background:#713e3666;transform:rotate(8deg);}
+.golden-landscape i:nth-child(3) {right:-35%;bottom:-54%;background:#6c3a3155;transform:rotate(-15deg);}
+.golden-birds {position:absolute;top:10%;left:0;width:112px;color:#ffe1b3;opacity:0;animation:golden-flight 26s linear infinite;}
+.golden-birds svg {width:100%;display:block;}
+html[data-theme="golden"] .orb {overflow:visible;background:conic-gradient(from 0deg,#ffdf94 var(--sun-progress,0%),#ffffff25 0);box-shadow:0 0 28px #ffcd8060,inset 0 0 0 1px #ffdf9560;}
+html[data-theme="golden"] .orb .water {display:none;}
+html[data-theme="golden"] .orb::before {content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff5cd,#ffc47b 48%,#df8042 85%);box-shadow:inset 0 0 16px #fff3bb88,0 0 20px #ffc47b55;}
+html[data-theme="golden"] .orb::after {content:"";position:absolute;inset:-10px;border:1px solid #ffe2a650;border-radius:50%;animation:golden-halo 5s ease-out infinite;}
+html[data-theme="golden"] .orb-glint {display:none;}
+html[data-theme="golden"] .hero .orbwrap div[style*="color:"] {color:#fff3e1!important;}
+html[data-theme="golden"] .card {border-radius:18px;box-shadow:0 4px 18px #3f302505;}
+html[data-theme="golden"] .dayclose {background:linear-gradient(120deg,#51332c,#8b5037);}
+html[data-theme="golden"] .backup span[style*="color:"] {color:#f3d9bd!important;}
+html[data-theme="golden"] .repday.on {background:#9e4e2c;color:white;border-color:#9e4e2c;}
+html[data-theme="golden"] .qchip.on {background:var(--tint);border-color:#ce986e;}
+html[data-theme="golden"] .chip.rep {background:#fff0df;color:#8b4427;}
+@keyframes golden-breathe {from{opacity:.55}to{opacity:1}}
+@keyframes golden-sway {from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes golden-drift {from{transform:translate(0,0);opacity:.2}to{transform:translate(25px,-45px);opacity:.8}}
+@keyframes golden-flight {0%{transform:translateX(-130px);opacity:0}12%{opacity:.65}65%{opacity:.65}80%,100%{transform:translateX(1200px) translateY(-18px);opacity:0}}
+@keyframes golden-halo {0%{transform:scale(.97);opacity:.8}100%{transform:scale(1.13);opacity:0}}
+@media(prefers-reduced-motion:reduce){.golden-scenery *, .golden-landscape *,html[data-theme="golden"] .hero::before,html[data-theme="golden"] .orb::after{animation:none!important;}.golden-birds{opacity:.35;left:45%;}}
