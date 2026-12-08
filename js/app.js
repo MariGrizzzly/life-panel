@@ -36,6 +36,13 @@ const SOON = {
 
 const ui = { screen: 'loading', section: 'today', taskSel: 'today', taskView: 'list', todaySphere: 'all', todayPr: 'all', listMenu: false, authTab: 'login', authMsg: '', authMsgKind: '', authBusy: false, authEmail: '', email: '' };
 const app = document.getElementById('app');
+let theme = 'water';
+try { if (localStorage.getItem('panel-theme') === 'golden') theme = 'golden'; } catch {}
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'golden' ? '#473326' : '#0A3358');
+}
+applyTheme();
 
 function readHash() {
   const id = (location.hash || '').replace(/^#\/?/, '');
@@ -71,7 +78,7 @@ function render() {
       <div class="wrap">
         <header style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px" data-key="hdr">
           <div style="min-width:0"><h1 class="disp" style="margin:0;font-size:28px;color:var(--deep);text-wrap:balance">${esc(h1)}</h1><div class="muted" style="font-size:14px;margin-top:6px">${esc(sub)}</div></div>
-          <button class="hdr-sync${ui.syncing ? ' spin' : ''}" data-action="sync-now" title="Обновить данные"><span class="dot${backupWarn ? ' warn' : ''}"></span>${esc(ui.syncing ? 'Обновляю…' : sync.status === 'offline' ? 'Нет связи' : sync.status === 'saving' ? 'Сохраняю…' : 'Обновить')}${icon('refresh', 16, 2)}</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="theme-switch" role="group" aria-label="Оформление"><button type="button" data-action="theme" data-id="water" aria-label="Вода" title="Вода" aria-pressed="${theme === 'water'}">≈</button><button type="button" data-action="theme" data-id="golden" aria-label="Золотой час" title="Золотой час" aria-pressed="${theme === 'golden'}">☼</button></div><button class="hdr-sync${ui.syncing ? ' spin' : ''}" data-action="sync-now" title="Обновить данные"><span class="dot${backupWarn ? ' warn' : ''}"></span>${esc(ui.syncing ? 'Обновляю…' : sync.status === 'offline' ? 'Нет связи' : sync.status === 'saving' ? 'Сохраняю…' : 'Обновить')}${icon('refresh', 16, 2)}</button></div>
         </header>
         ${body}
       </div>
@@ -108,6 +115,7 @@ function download(name, text) {
 
 // ===== Действия по кнопкам =====
 const actions = {
+  'theme': (el) => { theme = el.dataset.id === 'golden' ? 'golden' : 'water'; try { localStorage.setItem('panel-theme', theme); } catch {} applyTheme(); render(); },
   'toggle-task': (el) => toggleTask(el.dataset.id),
   'edit-task': (el) => taskModal({ id: el.dataset.id }),
   'add-task': (el) => taskModal(el.dataset.project ? { projectId: el.dataset.project } : {}),
