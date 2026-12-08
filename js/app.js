@@ -1,7 +1,7 @@
 import { store, sync, toggleTask, updateTask, addInbox, removeInbox, toggleHabit, exportData, importData, markBackup, archiveProject, addHabit, removeHabit, setName, resetAll, startSession, endSession, pull, flush, legacyData, forgetLegacy, setupFresh, setPrefs, saveDiary, currentUserId, addTask, setReported } from './store.js';
 import * as Diary from './pages/diary.js';
 import { uploadPhoto, removePhoto, onPhotoLoaded } from './photos.js';
-import { resetGreeting } from './texts.js';
+import { resetGreeting, isGolden } from './texts.js';
 import { icon } from './ui/icons.js';
 import { auth } from './remote.js';
 import * as Auth from './pages/auth.js';
@@ -115,7 +115,7 @@ function download(name, text) {
 
 // ===== Действия по кнопкам =====
 const actions = {
-  'theme': (el) => { theme = el.dataset.id === 'golden' ? 'golden' : 'water'; try { localStorage.setItem('panel-theme', theme); } catch {} applyTheme(); render(); },
+  'theme': (el) => { theme = el.dataset.id === 'golden' ? 'golden' : 'water'; try { localStorage.setItem('panel-theme', theme); } catch {} applyTheme(); resetGreeting(); render(); },
   'toggle-task': (el) => toggleTask(el.dataset.id),
   'edit-task': (el) => taskModal({ id: el.dataset.id }),
   'add-task': (el) => taskModal(el.dataset.project ? { projectId: el.dataset.project } : {}),
@@ -205,7 +205,7 @@ const actions = {
 };
 
 const forms = {
-  'quick-inbox': (form) => { const v = form.text.value.trim(); if (!v) return; addInbox(v); form.text.value = ''; toast('Поймала! Лежит в улове'); },
+  'quick-inbox': (form) => { const v = form.text.value.trim(); if (!v) return; addInbox(v); form.text.value = ''; toast(isGolden() ? 'Идея сохранена' : 'Поймала! Лежит в улове'); },
   'quick-task': (form) => {
     const v = form.title.value.trim(); if (!v) { ui.quickAdd = null; render(); return; }
     const key = form.dataset.project;
@@ -213,7 +213,7 @@ const forms = {
     ui.quickAdd = null; render(); toast('Задача добавлена');
   },
   'diary-q-custom': (form) => { const v = form.q.value.trim(); if (!v) return; addQuestion(v); },
-  'save-greetings': (form) => { setPrefs({ greetings: lines(form.lines.value) }); resetGreeting(); toast('Приветствия сохранены'); },
+  'save-greetings': (form) => { setPrefs({ [isGolden() ? 'goldenGreetings' : 'greetings']: lines(form.lines.value) }); resetGreeting(); toast('Приветствия сохранены'); },
   'save-questions': (form) => { setPrefs({ questions: lines(form.lines.value) }); toast('Вопросы сохранены'); },
   'save-name': (form) => { setName(form.name.value.trim()); toast('Сохранено'); },
   'add-habit': (form) => { const v = form.name.value.trim(); if (!v) return; addHabit(v); form.name.value = ''; },
