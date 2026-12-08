@@ -1,6 +1,6 @@
 import { esc, todayISO, plural, longDate, addDays, doneDay } from '../util.js';
 import { reportDue } from '../report.js';
-import { greetingLine } from '../texts.js';
+import { greetingLine, isGolden } from '../texts.js';
 import { icon, water, WAVE_PATH, WAVE_PATH_SOFT } from '../ui/icons.js';
 import { chevron } from '../ui/fields.js';
 import { projectOf, SPHERES, EVENT_CATS, habitStreak, NO_PROJECT, diaryStreak } from '../store.js';
@@ -72,7 +72,7 @@ export function render(s, ui) {
       <span class="bub" style="width:12px;height:12px;left:58%;bottom:6px;animation-delay:3.4s;animation-duration:6.5s"></span>
       <span class="bub" style="width:7px;height:7px;left:66%;bottom:4px;animation-delay:1.9s"></span>
     </div>
-    <div class="hero-row">
+    <div class="golden-landscape" aria-hidden="true"><i></i><i></i><i></i><span class="golden-birds"><svg viewBox="0 0 120 40"><path d="M5 22q9 -12 18 0q9 -12 18 0 M48 12q7 -9 14 0q7 -9 14 0 M85 28q6 -8 12 0q6 -8 12 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></div><div class="hero-row">
       <div class="hero-text">
         ${summary ? `<div style="font-size:18px;line-height:1.5;max-width:560px">${summary}</div>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -81,12 +81,12 @@ export function render(s, ui) {
           <a class="btn glass" href="#diary">${icon('diary', 18)}Дневник</a>
         </div>
         <form class="quick" data-action="quick-inbox">
-          <label for="qc" class="sr">Улов: мысль, идея или ссылка на потом</label>
-          <input id="qc" name="text" class="input" placeholder="Поймала мысль? Закидываю в улов" autocomplete="off" enterkeyhint="send">
+          <label for="qc" class="sr">${isGolden() ? 'Идея или ссылка на потом' : 'Улов: мысль, идея или ссылка на потом'}</label>
+          <input id="qc" name="text" class="input" placeholder="${isGolden() ? 'Мысль, которая зажглась. Сохрани её' : 'Поймала мысль? Закидываю в улов'}" autocomplete="off" enterkeyhint="send">
         </form>
       </div>
       <div class="orbwrap" style="flex:none;display:flex;align-items:center;gap:18px">
-        <div class="orb" role="img" aria-label="Выполнено ${pct}% задач на сегодня">
+        <div class="orb" style="--sun-progress:${pct}%" role="img" aria-label="Выполнено ${pct}% задач на сегодня">
           <div class="water" style="height:${pct}%">
             <svg class="wave2" viewBox="0 0 240 20" preserveAspectRatio="none" style="position:absolute;left:0;top:-12px;width:200%;height:13px" aria-hidden="true"><path d="${WAVE_PATH_SOFT}" fill="#A6DBFA" fill-opacity="0.75"></path></svg>
             <svg class="wave" viewBox="0 0 240 20" preserveAspectRatio="none" style="position:absolute;left:0;top:-9px;width:200%;height:10px" aria-hidden="true"><path d="${WAVE_PATH}" fill="#6BC0F5"></path></svg>
@@ -128,7 +128,7 @@ export function render(s, ui) {
           ${items.map((t) => taskRow(t, { meta: t.time })).join('')}
           ${quickAddForm(ui, p.id || 'none', today)}
         </div>`;
-      }).join('')}</div>` : `<div class="empty">${total ? 'В этом фильтре на сегодня пусто' : 'На сегодня чисто. Нажми «Задача», когда что-то всплывёт.'}</div>`}
+      }).join('')}</div>` : `<div class="empty">${total ? 'В этом фильтре на сегодня пусто' : (isGolden() ? 'Свободный горизонт. Добавь задачу, когда появится идея.' : 'На сегодня чисто. Нажми «Задача», когда что-то всплывёт.')}</div>`}
       <div style="display:flex;justify-content:flex-end;border-top:1px solid #F0F4F8;padding-top:10px"><button class="link" style="font-size:13px" data-action="go" data-to="tasks" data-sel="done">${yDone ? `Вчера сделано: ${yDone} — вся история →` : 'История сделанного →'}</button></div>
     </section>
 
