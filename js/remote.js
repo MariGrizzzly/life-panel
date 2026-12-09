@@ -128,7 +128,19 @@ export const auth = {
 
 // ===== Таблицы =====
 export const db = {
-  select(table, query = 'select=*') { return call(`/rest/v1/${table}?${query}`); },
+  async select(table, query = 'select=*') {
+    const keys = { profiles: 'user_id', tags: 'user_id,name', habit_log: 'habit_id,day', daily_reports: 'user_id,day' };
+    const order = keys[table] || 'id';
+    const q = query.includes('order=') ? query + ',id.asc' : query + '&order=' + order.split(',').map(k => k + '.asc').join(',');
+    const rows = [];
+    for (let offset = 0; ; ) {
+      const page = await call(`/rest/v1/${table}?${q}&limit=500&offset=${offset}`);
+      if (!Array.isArray(page)) throw new RemoteError('Некорректный ответ сервера', 500);
+      rows.push(...page);
+      if (!page.length) return rows;
+      offset += page.length;
+    }
+  },
   upsert(table, rows, onConflict) {
     const q = onConflict ? `?on_conflict=${onConflict}` : '';
     return call(`/rest/v1/${table}${q}`, { method: 'POST', body: Array.isArray(rows) ? rows : [rows], headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
