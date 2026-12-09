@@ -78,7 +78,7 @@ function render() {
       <div class="wrap">
         <header style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px" data-key="hdr">
           <div style="min-width:0"><h1 class="disp" style="margin:0;font-size:28px;color:var(--deep);text-wrap:balance">${esc(h1)}</h1><div class="muted" style="font-size:14px;margin-top:6px">${esc(sub)}</div></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="theme-switch" role="group" aria-label="Оформление"><button type="button" data-action="theme" data-id="water" aria-label="Вода" title="Вода" aria-pressed="${theme === 'water'}">≈</button><button type="button" data-action="theme" data-id="golden" aria-label="Золотой час" title="Золотой час" aria-pressed="${theme === 'golden'}">☼</button></div><button class="hdr-sync${ui.syncing ? ' spin' : ''}" data-action="sync-now" title="Обновить данные"><span class="dot${backupWarn ? ' warn' : ''}"></span>${esc(ui.syncing ? 'Обновляю…' : sync.status === 'offline' ? 'Нет связи' : sync.status === 'saving' ? 'Сохраняю…' : 'Обновить')}${icon('refresh', 16, 2)}</button></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="theme-switch" role="group" aria-label="Оформление"><button type="button" data-action="theme" data-id="water" aria-label="Вода" title="Вода" aria-pressed="${theme === 'water'}">≈</button><button type="button" data-action="theme" data-id="golden" aria-label="Золотой час" title="Золотой час" aria-pressed="${theme === 'golden'}">☼</button></div><button class="hdr-sync${ui.syncing ? ' spin' : ''}" data-action="sync-now" title="Обновить данные"><span class="dot${backupWarn ? ' warn' : ''}"></span>${esc(ui.syncing ? 'Обновляю…' : sync.status === 'offline' ? 'Нет связи' : sync.status === 'saving' ? 'Сохраняю…' : sync.status === 'error' ? 'Ошибка сохранения' : 'Обновить')}${icon('refresh', 16, 2)}</button></div>
         </header>
         ${body}
       </div>
@@ -128,6 +128,7 @@ const actions = {
     ui.quickAdd = null; render();
   },
   'sync-now': async () => {
+    flushDiary();
     ui.syncing = true; render();
     try { await pull(); toast('Данные обновлены'); } catch (e) { toast(e.offline ? 'Нет связи — попробую позже' : 'Не получилось: ' + e.message); }
     ui.syncing = false; render();
@@ -383,7 +384,7 @@ auth.onChange((sess) => {
 
 // Возвращаемся в приложение (например, с другого устройства что-то добавили) — подтягиваем свежие данные
 let lastPullAt = 0;
-function refresh(minGap = 5000) {
+function refresh(minGap = 1000) {
   if (ui.screen !== 'app' || document.hidden) return;
   if (Date.now() - lastPullAt < minGap) return;
   if (diaryPending || (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.diary)) return; // не мешаем писать
@@ -393,7 +394,7 @@ function refresh(minGap = 5000) {
 document.addEventListener('visibilitychange', () => refresh());
 window.addEventListener('focus', () => refresh());
 window.addEventListener('pageshow', () => refresh(0));
-setInterval(() => refresh(55000), 60000);
+setInterval(() => refresh(12000), 15000);
 onPhotoLoaded(() => { if (ui.screen === 'app') render(); });
 window.addEventListener('online', () => { if (ui.screen === 'app') flush().then(() => pull()).catch(() => {}); });
 setInterval(() => { if (ui.screen === 'app' && sync.pending) flush().catch(() => {}); }, 30000);
