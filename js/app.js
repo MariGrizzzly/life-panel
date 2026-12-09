@@ -394,7 +394,7 @@ function refresh(minGap = 1000) {
 document.addEventListener('visibilitychange', () => refresh());
 window.addEventListener('focus', () => refresh());
 window.addEventListener('pageshow', () => refresh(0));
-setInterval(() => refresh(12000), 15000);
+setInterval(() => refresh(12000), 120000);
 onPhotoLoaded(() => { if (ui.screen === 'app') render(); });
 window.addEventListener('online', () => { if (ui.screen === 'app') flush().then(() => pull()).catch(() => {}); });
 setInterval(() => { if (ui.screen === 'app' && sync.pending) flush().catch(() => {}); }, 30000);
