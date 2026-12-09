@@ -60,7 +60,7 @@ export const store = {
   update(fn, ops = []) {
     fn(state);
     state.updatedAt = new Date().toISOString();
-    if (ops.length) queue.push(...ops);
+    if (ops.length) { revision++; queue.push(...ops); }
     persist();
     emit();
     if (ops.length) scheduleFlush();
@@ -117,6 +117,8 @@ function fromRemote(r) {
 // ===== Синхронизация =====
 let flushing = null;
 let flushTimer = null;
+let pulling = null;
+let revision = 0;
 function scheduleFlush(delay = 300) { clearTimeout(flushTimer); flushTimer = setTimeout(() => { flush().catch(() => {}); }, delay); }
 
 export async function flush() {
@@ -135,12 +137,11 @@ export async function flush() {
       } catch (e) {
         if (e.offline) { sync.status = 'offline'; emit(); throw e; }
         if (e.status === 401) { sync.status = 'auth'; emit(); throw e; }
-        // Ошибка в данных: пропускаем запись, чтобы очередь не застряла, и сообщаем
-        console.warn('Не удалось сохранить', o, e);
-        sync.error = e.message; queue.shift(); persist();
+        // Не удаляем неподтверждённую операцию: повторим при следующей синхронизации.
+        sync.status = 'error'; sync.error = e.message; persist(); emit(); throw e;
       }
     }
-    sync.status = 'ok'; emit();
+    sync.status = 'ok'; sync.error = ''; emit();
   })();
   try { return await flushing; } finally { flushing = null; }
 }
@@ -149,15 +150,24 @@ const TABLES = ['profiles', 'projects', 'tags', 'tasks', 'inbox', 'habits', 'hab
 // Таблица дневника появляется после запуска SQL — без неё панель всё равно работает
 const OPTIONAL = new Set(['diary', 'workouts', 'billiards', 'daily_reports']);
 export async function pull() {
+  if (pulling) return pulling;
+  pulling = pullOnce();
+  try { return await pulling; } finally { pulling = null; }
+}
+async function pullOnce() {
   if (!userId) return null;
   await flush();
+  const owner = userId;
+  const started = revision;
   sync.needsSql = false;
   const res = await Promise.all(TABLES.map((t) => db.select(t, t === 'tasks' ? 'select=*&order=created_at.asc' : 'select=*').catch((e) => {
-    if (OPTIONAL.has(t) && !e.offline && e.status !== 401) { sync.needsSql = true; return []; }
+    if (OPTIONAL.has(t) && (e.code === '42P01' || e.code === 'PGRST205')) { sync.needsSql = true; return []; }
     throw e;
   })));
   const r = Object.fromEntries(TABLES.map((t, i) => [t, res[i] || []]));
   const empty = !r.projects.length && !r.tasks.length && !r.habits.length && !r.inbox.length && !r.events.length && !r.profiles.length;
+  if (owner !== userId) return null;
+  if (queue.length || revision !== started) { await flush(); return pullOnce(); }
   if (!queue.length) {
     const prev = state;
     state = fromRemote(r);
@@ -173,7 +183,7 @@ export async function pull() {
     persist();
     if (queue.length) scheduleFlush(0);
   }
-  sync.lastPull = Date.now(); sync.status = 'ok'; emit();
+  sync.lastPull = Date.now(); sync.status = 'ok'; sync.error = ''; emit();
   rolloverTasks();
   return { empty };
 }
